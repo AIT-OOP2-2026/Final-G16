@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服の登録 | My Closet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- ヘッダー -->
+    <header class="header">
+        <a href="/" class="back-link">← メインに戻る</a>
+        <h1>服の登録</h1>
+    </header>
+
+    <!-- 登録フォーム -->
+    <main class="registration-container">
+
+        <form action="#" method="POST" enctype="multipart/form-data">
+
+            <div class="registration-layout">
+
+                <!-- 左側：写真 -->
+                <div class="photo-section">
+                    <label for="image" class="photo-area">
+                        <div id="photo-placeholder">
+                            <div class="camera-icon">📷</div>
+                            <strong>しゃしん</strong>
+                            <p>写真をアップロード</p>
+                            <p>クリックして画像を選択</p>
+                        </div>
+
+                        <img id="preview" alt="写真プレビュー">
+                    </label>
+
+                    <input
+                        type="file"
+                        id="image"
+                        name="image"
+                        accept="image/*"
+                        capture="environment"
+                        hidden
+                    >
+                </div>
+
+                <!-- 右側：入力項目 -->
+                <div class="form-section">
+
+                    <!-- 季節 -->
+                    <div class="form-group">
+                        <label class="form-label">きせつ（季節）</label>
+
+                        <div class="season-options">
+                            <label>
+                                <input type="checkbox" name="season" value="春">
+                                <span>春</span>
+                            </label>
+
+                            <label>
+                                <input type="checkbox" name="season" value="夏">
+                                <span>夏</span>
+                            </label>
+
+                            <label>
+                                <input type="checkbox" name="season" value="秋">
+                                <span>秋</span>
+                            </label>
+
+                            <label>
+                                <input type="checkbox" name="season" value="冬">
+                                <span>冬</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 形 -->
+                    <div class="form-group">
+                        <label for="shape" class="form-label">
+                            かたち（形）
+                        </label>
+
+                        <select id="shape" name="shape" required>
+                            <option value="">トップス・ボトムスを選択してください</option>
+                            <option value="トップス">トップス</option>
+                            <option value="ボトムス">ボトムス</option>
+                        </select>
+                    </div>
+
+                    <!-- 色 -->
+                    <div class="form-group">
+                        <label class="form-label">いろ（色）</label>
+
+                        <div class="color-options">
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="黒">
+                                <span style="background-color: #24262b; color: white;">黒</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="白">
+                                <span style="background-color: #ffffff; color: black;">白</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="グレー">
+                                <span style="background-color: #9a9da3; color: black;">グレー</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="紺">
+                                <span style="background-color: #1f2f55; color: white;">紺</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="青">
+                                <span style="background-color: #3f6ea8; color: white;">青</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="ベージュ">
+                                <span style="background-color: #cdb58c; color: black;">ベージュ</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="茶">
+                                <span style="background-color: #7a5136; color: white;">茶</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="カーキ">
+                                <span style="background-color: #76744a; color: white;">カーキ</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="緑">
+                                <span style="background-color: #2f7a4f; color: white;">緑</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="赤">
+                                <span style="background-color: #b8343a; color: white;">赤</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="黄">
+                                <span style="background-color: #e5bf3c; color: black;">黄</span>
+                            </label>
+
+                            <label class="color-item">
+                                <input type="radio" name="color" value="ピンク">
+                                <span style="background-color: #e29ab0; color: black;">ピンク</span>
+                            </label>
+
+                        </div>
+                    </div>
+
+                    <!-- メモ -->
+                    <div class="form-group">
+                        <label for="memo" class="form-label">メモ</label>
+
+                        <textarea
+                            id="memo"
+                            name="memo"
+                            placeholder="メモ"
+                        ></textarea>
+                    </div>
+
+                    <!-- 登録ボタン -->
+                    <button type="submit" class="register-button">
+                        登録する
+                    </button>
+
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script>
+    // 形の選択
+    const shape = document.getElementById("shape");
+
+    // トップス・ボトムスの種類
+    const shapes = {
+        "トップス": [
+            "Tシャツ",
+            "ロンT",
+            "スウェット",
+            "パーカー",
+            "ニット",
+            "シャツ",
+            "ポロシャツ",
+            "カーディガン",
+            "タンクトップ"
+        ],
+
+        "ボトムス": [
+            "スラックス",
+            "デニムパンツ",
+            "チノパン",
+            "カーゴパンツ",
+            "スウェットパンツ",
+            "ワイドパンツ",
+            "スキニーパンツ",
+            "ショートパンツ",
+            "スカート"
+        ]
+    };
+
+    // 最初の選択画面を表示する関数
+    function showCategory() {
+        shape.innerHTML = `
+            <option value="">トップス・ボトムスを選択してください</option>
+            <option value="トップス">トップス</option>
+            <option value="ボトムス">ボトムス</option>
+        `;
+    }
+
+    // 種類の選択画面を表示する関数
+    function showShapes(category) {
+        shape.innerHTML = "";
+
+        // 最初の画面に戻る選択肢
+        const backOption = document.createElement("option");
+        backOption.value = "";
+        backOption.textContent = "← トップス・ボトムスの選択に戻る";
+        shape.appendChild(backOption);
+
+        // 選択した分類の種類を追加
+        shapes[category].forEach(function(item) {
+            const option = document.createElement("option");
+            option.value = item;
+            option.textContent = item;
+            shape.appendChild(option);
+        });
+    }
+
+    // 選択内容が変更されたときの処理
+    shape.addEventListener("change", function() {
+        const selected = shape.value;
+
+        if (shapes[selected]) {
+            showShapes(selected);
+        } else if (selected === "") {
+            showCategory();
+        }
+    });
+
+    // 写真のプレビュー
+    const imageInput = document.getElementById("image");
+    const preview = document.getElementById("preview");
+    const placeholder = document.getElementById("photo-placeholder");
+
+    imageInput.addEventListener("change", function() {
+        const file = this.files[0];
+
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+            placeholder.style.display = "none";
+        }
+    });
+</script>
+
+</body>
+</html>
