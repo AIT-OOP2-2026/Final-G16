@@ -1,0 +1,271 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px 20px;
+    font-family: sans-serif;
+    background-color: #f5f4f0;
+    color: #333;
+}
+
+/* アプリ全体 */
+.app-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background-color: #fff;
+    border: 1px solid #d5d5d5;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ヘッダー */
+.header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 25px;
+    border-bottom: 1px solid #ddd;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.back-link {
+    color: #555;
+    text-decoration: none;
+    font-size: 14px;
+    padding-right: 20px;
+    border-right: 1px solid #ddd;
+}
+
+.back-link:hover {
+    color: #829eae;
+}
+
+/* 登録画面 */
+.registration-container {
+    padding: 30px;
+}
+
+.registration-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: stretch;
+}
+
+/* 写真エリア */
+.photo-section {
+    min-width: 0;
+}
+
+.photo-area {
+    height: 100%;
+    min-height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed #cbd0d2;
+    border-radius: 10px;
+    background-color: #fafafa;
+    cursor: pointer;
+    text-align: center;
+    padding: 20px;
+}
+
+.photo-area:hover {
+    background-color: #f1f5f6;
+    border-color: #829eae;
+}
+
+.camera-icon {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+#photo-placeholder strong {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+#photo-placeholder p {
+    margin: 5px 0;
+    font-size: 13px;
+    color: #777;
+}
+
+#preview {
+    display: none;
+    max-width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* 入力項目 */
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-group {
+    width: 100%;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* 選択欄 */
+select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 14px;
+}
+
+select:disabled {
+    background-color: #eee;
+}
+
+/* 季節 */
+.season-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.season-options label {
+    cursor: pointer;
+}
+
+.season-options input {
+    display: none;
+}
+
+.season-options span {
+    display: block;
+    padding: 8px;
+    text-align: center;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.season-options input:checked + span {
+    background-color: #829eae;
+    color: white;
+    border-color: #829eae;
+}
+
+/* 色 */
+.color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.color-item input {
+    display: none;
+}
+
+.color-item span {
+    display: inline-block;
+    min-width: 50px;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.color-item input:checked + span {
+    outline: 3px solid #829eae;
+    outline-offset: 2px;
+}
+
+/* 色ごとのデザイン */
+.color-white { background: white; }
+.color-black { background: black; color: white; }
+.color-gray { background: #888; color: white; }
+.color-red { background: #d9534f; color: white; }
+.color-blue { background: #4385b5; color: white; }
+.color-green { background: #5c9b72; color: white; }
+.color-yellow { background: #f4d35e; }
+.color-orange { background: #ed9850; }
+.color-pink { background: #e9a4b5; }
+.color-purple { background: #9673b5; color: white; }
+.color-brown { background: #966447; color: white; }
+.color-beige { background: #e6d2b5; }
+.color-other { background: #eee; }
+
+/* メモ */
+textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-family: sans-serif;
+    font-size: 14px;
+    resize: vertical;
+}
+
+/* 登録ボタン */
+.register-button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: #829eae;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.register-button:hover {
+    background-color: #6d8999;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 650px) {
+    body {
+        padding: 10px;
+    }
+
+    .registration-container {
+        padding: 20px;
+    }
+
+    .registration-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .photo-area {
+        min-height: 250px;
+    }
+
+    .header {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .header h1 {
+        font-size: 17px;
+    }
+}
