@@ -1,0 +1,226 @@
+<!doctype html>
+<!-- このファイルは生成AI(Claude)が作成 [一覧担当] -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服の一覧</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f5f7; color: #1d2430; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px; }
+  main { display: flex; flex-direction: column; gap: 24px; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 18px; margin: 0; }
+  header { background: #fff; border-bottom: 1px solid #dde0e6; }
+  .bar, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  header .bar { max-width: 1120px; margin: 0 auto; padding: 16px 24px; }
+  .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { min-height: 44px; padding: 0 14px; border: 1px solid #b9bfca; border-radius: 8px; background: #fff; color: #1d2430; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+  .primary { background: #2f4a7a; border-color: #2f4a7a; color: #fff; }
+  .tab { border-radius: 22px; border-color: #2f4a7a; color: #2f4a7a; }
+  .btn[aria-pressed="true"] { background: #dbe3f1; }
+  .tab[aria-pressed="true"] { background: #2f4a7a; color: #fff; }
+  .dropdown { position: relative; }
+  .dropdown > .btn { min-width: 130px; justify-content: space-between; }
+  .menu { position: absolute; top: 48px; left: 0; z-index: 10; width: 160px; max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: #fff; border: 1px solid #b9bfca; border-radius: 8px; box-shadow: 0 8px 24px rgba(29,36,48,.18); }
+  .menu[hidden], #panel[hidden] { display: none; }
+  #color .menu { left: auto; right: 0; }
+  .menu .btn { flex: none; justify-content: flex-start; border: 0; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #4a515e; flex: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid #dde0e6; border-radius: 12px; overflow: hidden; }
+  .pic { height: 160px; background: #e9ebef; display: flex; align-items: center; justify-content: center; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .sub { font-size: 13px; color: #4a515e; }
+  .actions { display: flex; gap: 8px; }
+  .actions .primary { flex: 1; }
+  #panel { background: #fff; border: 2px solid #2f4a7a; border-radius: 12px; padding: 20px; }
+  .match { display: flex; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid #e6e8ec; }
+  .rank { width: 32px; font-size: 24px; font-weight: 700; color: #2f4a7a; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>服の一覧</h1>
+    <a class="btn primary" href="{{ url_for('registration') }}">＋ 服を登録</a>
+  </div>
+</header>
+<main>
+  <section id="panel" hidden>
+    <div class="row"><h2 id="pick-name"></h2><button type="button" class="btn" id="close">閉じる</button></div>
+    <div id="matches"></div>
+  </section>
+  <div class="row">
+    <div class="group" id="tabs"></div>
+    <div class="group">
+      <span>季節</span><div class="dropdown" id="season"></div>
+      <span>色</span><div class="dropdown" id="color"></div>
+    </div>
+  </div>
+  <div class="group" id="shapes"></div>
+  <h2 id="count"></h2>
+  <div class="grid" id="cards"></div>
+</main>
+
+<script>
+const items = {{ items | tojson }};
+const shapes = {{ shapes | tojson }};
+const colors = {{ colors | tojson }};
+const colorNames = {{ color_names | tojson }};  // tojsonは辞書を並べ替えるので順番は別に渡す
+const seasons = {{ seasons | tojson }};
+const ALL = "すべて";
+const state = { tab: "トップス", shape: ALL, season: ALL, color: ALL };
+const $ = (id) => document.getElementById(id);
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function button(label, className, onClick, pressed) {
+  const b = el("button", className, label);
+  b.type = "button";
+  if (pressed !== undefined) b.setAttribute("aria-pressed", pressed);
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function dot(hex) {
+  const d = el("span", "dot");
+  d.style.background = hex || "transparent";
+  return d;
+}
+
+// 季節と色で共通のプルダウン
+function dropdown(key, options, swatches) {
+  const box = $(key);
+  const menu = el("div", "menu");
+  menu.hidden = true;
+  const toggle = button("", "btn", () => {
+    const open = menu.hidden;
+    closeMenus();
+    menu.hidden = !open;
+  });
+  function show() {
+    toggle.replaceChildren();
+    if (swatches) toggle.append(dot(swatches[state[key]]));
+    toggle.append(el("span", "", state[key]), el("span", "", "▾"));
+  }
+  for (const value of options) {
+    const option = button("", "btn", () => {
+      state[key] = value;
+      menu.hidden = true;
+      menu.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === option));
+      show();
+      render();
+    }, value === state[key]);
+    if (swatches) option.append(dot(swatches[value]));
+    option.append(value);
+    menu.append(option);
+  }
+  show();
+  box.append(toggle, menu);
+}
+
+function closeMenus() {
+  document.querySelectorAll(".menu").forEach((m) => (m.hidden = true));
+}
+document.addEventListener("click", (e) => { if (!e.target.closest(".dropdown")) closeMenus(); });
+
+function picture(item, size) {
+  if (item.photo_url) {
+    const img = el("img");
+    img.src = item.photo_url;
+    img.alt = item.name;
+    img.style.maxWidth = size === 56 ? "56px" : "";
+    return img;
+  }
+  const paths = {
+    "トップス": "M34 14 L10 28 L18 46 L28 41 L28 88 L72 88 L72 41 L82 46 L90 28 L66 14 Q50 28 34 14 Z",
+    "ボトムス": "M28 10 L72 10 L80 92 L58 92 L50 38 L42 92 L20 92 Z",
+    "ハーフパンツ": "M28 20 L72 20 L80 66 L56 66 L50 44 L44 66 L20 66 Z",
+    "スカート": "M34 18 L66 18 L84 82 L16 82 Z",
+  };
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("width", size);
+  svg.setAttribute("height", size);
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", paths[item.shape] || paths[item.category]);
+  path.setAttribute("fill", item.hex);
+  path.setAttribute("stroke", "#4a515e");
+  svg.append(path);
+  return svg;
+}
+
+function card(item) {
+  const node = el("div", "card");
+  const pic = el("div", "pic");
+  pic.append(picture(item, 120));
+  const body = el("div", "body");
+  body.append(el("strong", "", item.name));
+  body.append(el("span", "sub", [item.seasons.join("・"), item.shape, item.color].join("／")));
+  if (item.memo) body.append(el("span", "sub", item.memo));
+  const actions = el("div", "actions");
+  const edit = el("a", "btn", "編集");
+  edit.href = item.edit_url;
+  actions.append(edit, button("この服を使う", "btn primary", () => use(item)));
+  body.append(actions);
+  node.append(pic, body);
+  return node;
+}
+
+async function use(item) {
+  $("panel").hidden = false;
+  $("pick-name").textContent = `「${item.name}」に合う服`;
+  $("matches").replaceChildren(el("p", "", "読み込み中…"));
+  $("panel").scrollIntoView({ behavior: "smooth" });
+  state.pick = item.id;
+  try {
+    const res = await fetch(`/api/suggest/${item.id}`);
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    if (state.pick !== item.id) return;  // 後から別の服を選んだ場合
+    const rows = data.matches.map((m) => {
+      const other = items.find((i) => i.id === m.id);
+      const row = el("div", "match");
+      const text = el("div");
+      text.append(el("strong", "", other.name), el("div", "sub", m.reason));
+      row.append(el("span", "rank", m.rank), picture(other, 56), text);
+      return row;
+    });
+    $("matches").replaceChildren(...(rows.length ? rows : [el("p", "", "合う服がまだ登録されていません。")]));
+  } catch (e) {
+    $("matches").replaceChildren(el("p", "", "提案を読み込めませんでした。"));
+  }
+}
+
+function render() {
+  $("tabs").replaceChildren(...Object.keys(shapes).map((name) =>
+    button(name, "btn tab", () => { state.tab = name; state.shape = ALL; render(); }, state.tab === name)));
+  $("shapes").replaceChildren(el("span", "sub", "形"), ...[ALL, ...shapes[state.tab]].map((name) =>
+    button(name, "btn", () => { state.shape = name; render(); }, state.shape === name)));
+  const shown = items.filter((i) =>
+    i.category === state.tab &&
+    (state.shape === ALL || i.shape === state.shape) &&
+    (state.color === ALL || i.color === state.color) &&
+    (state.season === ALL || i.seasons.includes(state.season) || i.seasons.includes("通年")));
+  $("count").textContent = `${state.tab}（${shown.length}）`;
+  $("cards").replaceChildren(...(shown.length ? shown.map(card) : [el("p", "", "該当する服がありません")]));
+}
+
+$("close").addEventListener("click", () => { $("panel").hidden = true; state.pick = null; });
+dropdown("season", [ALL, ...seasons]);
+dropdown("color", [ALL, ...colorNames], colors);
+render();
+</script>
+</body>
+</html>

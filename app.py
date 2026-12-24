@@ -3,7 +3,10 @@ from pathlib import Path
 
 from flask import Flask, render_template
 
+from routes_list import show_list
+
 app = Flask(__name__)
+app.add_url_rule("/list", "item_list", show_list)
 DB_PATH = Path(__file__).parent / "closet.db"
 
 
@@ -44,11 +47,6 @@ def index():
 @app.route("/registration")
 def registration():
     return render_template("registration.html")
-
-
-@app.route("/list")
-def item_list():
-    return render_template("list.html")
 
 
 @app.route("/coordination")
