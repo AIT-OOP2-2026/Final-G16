@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Closet｜クローゼット管理アプリ</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --text: #1d232a;
+      --sub: #59636e;
+      --accent: #6f879c;
+      --line: #c9d1da;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      font-size: 1.25rem;
+      font-weight: bold;
+    }
+    svg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    header svg { width: 32px; height: 32px; }
+    main {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 56px 20px;
+      text-align: center;
+    }
+    h1 { font-size: 1.5rem; }
+    .count { margin: 8px 0 32px; color: var(--sub); }
+    .menu { display: grid; gap: 20px; }
+    .menu a {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 20px 28px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+      text-align: left;
+    }
+    .menu a:hover { border-color: var(--accent); }
+    .menu a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .menu svg { width: 48px; height: 48px; flex-shrink: 0; }
+    .menu strong { display: block; font-size: 1.2rem; }
+    .menu span { font-size: 0.9rem; color: var(--sub); }
+  </style>
+</head>
+<body>
+  <header>
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M19 14a5 5 0 1 1 5 5v5L6 35q-2 3 2 3h32q4 0 2-3L24 24"/>
+    </svg>
+    My Closet
+  </header>
+
+  <main>
+    <h1>クローゼット管理アプリ</h1>
+    <p class="count">登録数: {{ item_count }}着</p>
+
+    <nav class="menu">
+      <a href="{{ url_for('registration') }}">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M16 13a5 5 0 1 1 5 5v5L5 34q-2 3 2 3h19M21 23l13 8"/>
+          <circle cx="37" cy="37" r="8"/>
+          <path d="M37 33v8M33 37h8"/>
+        </svg>
+        <div>
+          <strong>とうろく</strong>
+          <span>アイテムを登録する</span>
+        </div>
+      </a>
+
+      <a href="{{ url_for('item_list') }}">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="7" y="7" width="14" height="14" rx="2"/>
+          <rect x="27" y="7" width="14" height="14" rx="2"/>
+          <rect x="7" y="27" width="14" height="14" rx="2"/>
+          <rect x="27" y="27" width="14" height="14" rx="2"/>
+        </svg>
+        <div>
+          <strong>一覧をみる</strong>
+          <span>登録した服をみる</span>
+        </div>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>
